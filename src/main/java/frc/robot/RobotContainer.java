@@ -10,7 +10,6 @@ import static edu.wpi.first.units.Units.Inches;
 import static edu.wpi.first.units.Units.Meters;
 import static edu.wpi.first.units.Units.MetersPerSecond;
 import static edu.wpi.first.units.Units.RPM;
-import static edu.wpi.first.units.Units.Volts;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.signals.NeutralModeValue;
@@ -20,17 +19,14 @@ import edu.wpi.first.epilogue.NotLogged;
 import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.units.measure.AngularVelocity;
 import edu.wpi.first.units.measure.LinearVelocity;
-import edu.wpi.first.units.measure.Voltage;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.RobotBase;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.ConditionalCommand;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.ParallelCommandGroup;
-import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.WaitCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -40,7 +36,6 @@ import frc.robot.commands.Fire;
 import frc.robot.commands.IntakeCommand;
 import frc.robot.commands.JostleIntake;
 import frc.robot.commands.Shoot;
-import frc.robot.commands.UpdateLEDs;
 import frc.robot.commands.autos.AutoDependencies;
 import frc.robot.commands.autos.routines.CenterPreload;
 import frc.robot.commands.autos.routines.JustDepot;
@@ -59,13 +54,9 @@ import frc.robot.constants.INTAKE.ROLLERS.INTAKE_STATE;
 import frc.robot.constants.ROBOT;
 import frc.robot.constants.ROBOT.ROBOT_ID;
 import frc.robot.constants.ROBOT.SIM;
-import frc.robot.constants.ROBOT.TWO_CYCLE_PATH;
 import frc.robot.constants.ROBOT.USB;
 import frc.robot.constants.SWERVE;
-import frc.robot.constants.INDEXER.INDEXER_SPEED_1;
-import frc.robot.constants.INDEXER.INDEXER_SPEED_2;
 import frc.robot.constants.SWERVE.MOTOR_TYPE;
-import frc.robot.constants.UPTAKE.UPTAKE_SPEED;
 import frc.robot.generated.V1Constants;
 import frc.robot.generated.V2Constants;
 import frc.robot.simulation.Robot2d;
@@ -203,7 +194,6 @@ public class RobotContainer {
       m_swerveDrive = V2Constants.createDrivetrain();
     }
     m_swerveDrive.setDefaultCommand(
-        // Drivetrain will execute this command periodically
         m_swerveDrive.applyRequest(
             () ->
                 drive
@@ -215,17 +205,17 @@ public class RobotContainer {
                         MaxSpeed.times(
                             -m_driverController.getLeftX())) // Drive left with negative X (left)
                     .withRotationalRate(MaxAngularRate.times(-m_driverController.getRightX()))));
-    m_flywheel = new Flywheel();
+    // m_flywheel = new Flywheel();
     m_controls = new Controls();
     m_vision = new Vision(m_controls);
-    m_hood = new Hood();
-    m_intake = new Intake();
-    m_uptake = new Uptake();
-    m_indexer = new Indexer();
+    // m_hood = new Hood();
+    // m_intake = new Intake();
+    // m_uptake = new Uptake();
+    // m_indexer = new Indexer();
     if (!ROBOT.robotID.equals(ROBOT_ID.V1) || RobotBase.isSimulation()) {
-      m_intakePivot = new IntakePivot();
-      m_led = new LEDs();
-      m_led.setDefaultCommand(new UpdateLEDs(m_led, m_intake, m_flywheel));
+      // m_intakePivot = new IntakePivot();
+      // m_led = new LEDs();
+      // m_led.setDefaultCommand(new UpdateLEDs(m_led, m_intake, m_flywheel));
       // m_led.setDefaultCommand(new TestLEDs(m_led));
       // m_climber = new Climber();
     }
@@ -242,7 +232,7 @@ public class RobotContainer {
 
       DriverStation.silenceJoystickConnectionWarning(true);
     }
-    m_vision.registerSwerveDrive(m_swerveDrive);
+    // m_vision.registerSwerveDrive(m_swerveDrive);
     m_swerveDrive.registerTelemetry(m_telemetry::telemeterize);
   }
 
@@ -267,14 +257,13 @@ public class RobotContainer {
                   m_flywheel.manualAgainstHubCommand(), m_hood.manualAgainstHubCommand()));
     }
 
-    if (m_flywheel != null && m_hood != null) { // Doesn't use utils 
-      m_driverController.povLeft().whileTrue(
-        new ParallelCommandGroup(
-          m_flywheel.manualBumpShootCommand(),
-          m_hood.manualFromBumpCommand()
-        )
-      );
-    } 
+    if (m_flywheel != null && m_hood != null) { // Doesn't use utils
+      m_driverController
+          .povLeft()
+          .whileTrue(
+              new ParallelCommandGroup(
+                  m_flywheel.manualBumpShootCommand(), m_hood.manualFromBumpCommand()));
+    }
 
     if (m_flywheel != null && m_hood != null && m_vision != null && m_swerveDrive != null) {
       m_driverController
@@ -291,12 +280,10 @@ public class RobotContainer {
                   () -> m_manualHoodAngleShift,
                   () -> m_manualRPMshift));
 
-      POVUtils.povRightWithTilt(m_driverController).whileTrue(
-        new ParallelCommandGroup(
-          m_flywheel.manualFullFieldPassCommand(),
-          m_hood.manualFullFieldPassCommand()
-        )
-      );
+      POVUtils.povRightWithTilt(m_driverController)
+          .whileTrue(
+              new ParallelCommandGroup(
+                  m_flywheel.manualFullFieldPassCommand(), m_hood.manualFullFieldPassCommand()));
     }
 
     if (m_intake != null) {
@@ -318,8 +305,12 @@ public class RobotContainer {
           m_intakePivot.manualOpenLoopOverride(m_operatorController::getLeftY));
     }
 
-    m_operatorController.rightTrigger().whileTrue(m_intakePivot.stow());
-    m_driverController.rightTrigger().whileTrue(new Fire(m_intake, m_indexer, m_uptake));
+    if (m_intakePivot != null && m_intake != null && m_uptake != null && m_uptake != null) {
+      m_operatorController.rightTrigger().whileTrue(m_intakePivot.stow());
+      m_driverController.rightTrigger().whileTrue(new Fire(m_intake, m_indexer, m_uptake));
+      POVUtils.povDownWithTilt(m_operatorController)
+          .whileTrue(m_intakePivot.command(PIVOT_SETPOINT.DEFUEL));
+    }
 
     POVUtils.povDownWithTilt(m_driverController)
         .whileTrue(m_swerveDrive.applyRequest(() -> m_swerveDriveBrakeRequest));
@@ -345,9 +336,6 @@ public class RobotContainer {
     // );
 
     m_operatorController.b().onTrue(resetManualShifts());
-
-    POVUtils.povDownWithTilt(m_operatorController)
-        .whileTrue(m_intakePivot.command(PIVOT_SETPOINT.DEFUEL));
 
     // if (m_swerveDrive != null) {
     //   m_driverController.a().whileTrue(setDrivetrainMode(NeutralModeValue.Coast,
